@@ -1,11 +1,29 @@
+import dotenv from 'dotenv';
+dotenv.config();
+if (!process.env.NEBIUS_API_KEY) {
+  console.error('Error: NEBIUS_API_KEY is not set in .env');
+  process.exit(1);
+}
+
 import express from 'express';
 import mongoose from 'mongoose';
 import router from './routes/index.js';
 import { errorHandler } from './middleware/error.js';
 
 const app = express();
-const port = 3000;
-const mongoUri = 'mongodb://127.0.0.1:27017/articles';
+const port = process.env.PORT;
+const portNumber = Number(port);
+const mongoUri = process.env.MONGO_URI;
+
+if (
+  !port ||
+  !Number.isInteger(portNumber) ||
+  portNumber < 0 ||
+  portNumber > 65535 ||
+  !mongoUri
+) {
+  throw new Error('PORT and MONGO_URI must be set to valid values');
+}
 
 app.use(express.json());
 
@@ -25,6 +43,6 @@ app.get('/health', (_, res) => {
 app.use(router);
 app.use(errorHandler);
 
-app.listen(port, () => {
+app.listen(portNumber, () => {
   console.log(`Server running on port ${port}`);
 });
